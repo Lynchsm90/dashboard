@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Morning Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F5F2EC;
+    --bg-card: #FEFCF8;
+    --bg-card2: #F0EDE6;
+    --ink: #1A1814;
+    --ink-2: #4A4640;
+    --ink-3: #8A8680;
+    --accent: #C4420A;
+    --accent-light: #FAE8E0;
+    --border: rgba(26,24,20,0.10);
+    --border-strong: rgba(26,24,20,0.18);
+    --blue: #1A4A7A;
+    --blue-light: #E4EDF7;
+    --green: #2D6A4F;
+    --green-light: #E6F2EC;
+    --amber: #7A4F10;
+    --amber-light: #FBF0DC;
+  }
+  html { font-size: 15px; }
+  body { background: var(--bg); color: var(--ink); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+
+  .page { max-width: 1140px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  .masthead { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-strong); margin-bottom: 1.75rem; }
+  .masthead-title { font-family: 'Instrument Serif', Georgia, serif; font-size: 2rem; font-weight: 400; letter-spacing: -0.01em; color: var(--ink); line-height: 1; }
+  .masthead-date { font-size: 0.8rem; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; }
+  .masthead-time { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 1.5rem; color: var(--ink-2); }
+
+  .grid-main { display: grid; grid-template-columns: 1fr 340px; grid-template-rows: auto auto; gap: 1.25rem; }
+  .col-news { grid-column: 1; grid-row: 1 / 3; }
+  .col-weather { grid-column: 2; grid-row: 1; }
+  .col-calendar { grid-column: 2; grid-row: 2; }
+
+  .card { background: var(--bg-card); border: 0.5px solid var(--border-strong); border-radius: 10px; overflow: hidden; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; padding: 0.85rem 1.15rem 0.7rem; border-bottom: 0.5px solid var(--border); }
+  .card-label { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  .card-body { padding: 1rem 1.15rem; }
+  .refresh-btn { background: none; border: none; cursor: pointer; color: var(--ink-3); font-size: 0.75rem; display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 4px; transition: background 0.15s, color 0.15s; font-family: 'DM Sans', sans-serif; font-weight: 300; }
+  .refresh-btn:hover { background: var(--bg-card2); color: var(--ink-2); }
+  .refresh-btn svg { width: 12px; height: 12px; }
+  .spinning { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Weather */
+  .weather-locations { display: flex; flex-direction: column; gap: 0.75rem; }
+  .weather-loc { background: var(--bg-card2); border-radius: 8px; padding: 0.85rem 1rem; }
+  .wloc-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.5rem; }
+  .wloc-name { font-size: 0.78rem; font-weight: 500; color: var(--ink-2); }
+  .wloc-cond { font-size: 0.7rem; color: var(--ink-3); margin-top: 2px; }
+  .wloc-temp { font-family: 'Instrument Serif', serif; font-size: 2.2rem; line-height: 1; color: var(--ink); }
+  .forecast-row { display: flex; gap: 4px; }
+  .fc { flex: 1; text-align: center; }
+  .fc-label { font-size: 0.62rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
+  .fc-hi { font-size: 0.78rem; font-weight: 500; color: var(--ink); margin: 2px 0; }
+  .fc-rain { font-size: 0.62rem; color: var(--blue); }
+  .fc-rain-none { font-size: 0.62rem; color: var(--ink-3); }
+
+  /* Calendar */
+  .cal-day-head { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 0.5rem; margin-top: 0.5rem; }
+  .cal-day-head:first-child { margin-top: 0; }
+  .event-item { display: flex; align-items: flex-start; gap: 10px; padding: 0.55rem 0; border-bottom: 0.5px solid var(--border); }
+  .event-item:last-child { border-bottom: none; }
+  .event-time { font-size: 0.72rem; color: var(--ink-3); min-width: 44px; padding-top: 1px; white-space: nowrap; }
+  .event-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); flex-shrink: 0; margin-top: 5px; }
+  .event-title { font-size: 0.83rem; color: var(--ink); line-height: 1.35; }
+  .event-loc { font-size: 0.7rem; color: var(--ink-3); margin-top: 1px; }
+  .no-events { font-size: 0.78rem; color: var(--ink-3); padding: 0.4rem 0 0.6rem; font-style: italic; }
+  .cal-divider { border: none; border-top: 0.5px solid var(--border-strong); margin: 0.65rem 0; }
+  .cal-setup { margin-top: 0.75rem; font-size: 0.7rem; color: var(--ink-3); line-height: 1.6; background: var(--bg-card2); border-radius: 6px; padding: 0.65rem 0.85rem; }
+  .cal-setup a { color: var(--blue); }
+  .cal-setup code { font-size: 0.68rem; background: var(--border); padding: 1px 4px; border-radius: 3px; }
+
+  /* News */
+  .news-list { display: flex; flex-direction: column; }
+  .news-item { padding: 0.85rem 0; border-bottom: 0.5px solid var(--border); display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; align-items: start; cursor: pointer; border-radius: 4px; }
+  .news-item:last-child { border-bottom: none; }
+  .news-item:hover .news-hl { color: var(--accent); }
+  .news-tag { display: inline-block; font-size: 0.62rem; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; margin-bottom: 4px; }
+  .tag-pol { background: var(--blue-light); color: var(--blue); }
+  .tag-law { background: var(--accent-light); color: var(--accent); }
+  .tag-nat { background: var(--bg-card2); color: var(--ink-2); }
+  .tag-int { background: var(--green-light); color: var(--green); }
+  .tag-hlth { background: var(--amber-light); color: var(--amber); }
+  .news-hl { font-family: 'Instrument Serif', serif; font-size: 1.02rem; line-height: 1.4; color: var(--ink); transition: color 0.15s; display: block; margin-bottom: 3px; }
+  .news-src { font-size: 0.68rem; color: var(--ink-3); }
+  .news-age { font-size: 0.68rem; color: var(--ink-3); white-space: nowrap; text-align: right; }
+  .loading-msg { padding: 2rem 0; text-align: center; font-size: 0.85rem; color: var(--ink-3); font-style: italic; }
+  .error-msg { font-size: 0.78rem; color: var(--accent); padding: 0.5rem 0; }
+
+  .status-bar { margin-top: 1.5rem; display: flex; align-items: center; justify-content: flex-end; gap: 1rem; font-size: 0.68rem; color: var(--ink-3); letter-spacing: 0.04em; }
+  .status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); display: inline-block; }
+
+  /* Google sign-in button area */
+  .gcal-signin { display: flex; flex-direction: column; gap: 0.6rem; }
+  .gcal-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--bg-card); border: 0.5px solid var(--border-strong); border-radius: 6px; padding: 0.5rem 0.85rem; font-size: 0.78rem; color: var(--ink-2); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.15s; }
+  .gcal-btn:hover { background: var(--bg-card2); }
+  .gcal-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  @media (max-width: 800px) {
+    .grid-main { grid-template-columns: 1fr; }
+    .col-news, .col-weather, .col-calendar { grid-column: 1; grid-row: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="masthead">
+    <div class="masthead-title">Morning Brief</div>
+    <div style="text-align:right;">
+      <div class="masthead-time" id="clock">—</div>
+      <div class="masthead-date" id="dateLabel">—</div>
+    </div>
+  </div>
+
+  <div class="grid-main">
+
+    <!-- NEWS -->
+    <div class="col-news">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">U.S. News</span>
+          <button class="refresh-btn" onclick="loadNews()">
+            <svg id="newsSpinner" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 8A6 6 0 1 1 8 2" stroke-linecap="round"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div class="card-body" id="newsBody">
+          <div class="loading-msg">Loading headlines…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEATHER -->
+    <div class="col-weather">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">Weather</span>
+          <button class="refresh-btn" onclick="loadWeather()">
+            <svg id="weatherSpinner" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 8A6 6 0 1 1 8 2" stroke-linecap="round"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div class="card-body" id="weatherBody">
+          <div class="loading-msg">Loading weather…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="col-calendar">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-label">Calendar</span>
+          <button class="refresh-btn" onclick="loadCalendar()">
+            <svg id="calSpinner" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 8A6 6 0 1 1 8 2" stroke-linecap="round"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div class="card-body" id="calBody">
+          <div class="loading-msg">Loading…</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="status-bar">
+    <span><span class="status-dot"></span> Live</span>
+    <span id="lastUpdated">—</span>
+  </div>
+</div>
+
+<!-- Google API -->
+<script src="https://accounts.google.com/gsi/client" async></script>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────
+const WEATHER_LOCATIONS = [
+  { name: 'Novato, CA',     lat: 38.1074, lon: -122.5697 },
+  { name: 'San Rafael, CA', lat: 37.9735, lon: -122.5311 },
+];
+
+// Google Calendar OAuth2 — get a free Client ID at console.cloud.google.com
+// Create a project → enable Calendar API → create OAuth credentials (Web application)
+// Add your local file path to "Authorized JavaScript origins", e.g. file:///
+const GCAL_CLIENT_ID = 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+const GCAL_SCOPES    = 'https://www.googleapis.com/auth/calendar.readonly';
+
+// Google News RSS — no key needed, uses a CORS proxy
+const NEWS_RSS_URL = 'https://news.google.com/rss/topics/CAAqIggKIhxDQkFTRHdvSkwyMHZNRGxqTjNjd0VnSmxiaWdBUAE?hl=en-US&gl=US&ceid=US:en';
+const CORS_PROXY   = 'https://api.allorigins.win/get?url=';
+// ────────────────────────────────────────────────────────────
+
+let gcalToken = null;
+
+// ── CLOCK ────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const days   = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  document.getElementById('dateLabel').textContent =
+    `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+function setLastUpdated() {
+  document.getElementById('lastUpdated').textContent =
+    'Updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+function spin(id, on) {
+  const el = document.getElementById(id);
+  if (el) on ? el.classList.add('spinning') : el.classList.remove('spinning');
+}
+
+// ── WEATHER (Open-Meteo — free, no key) ─────────────────────
+async function loadWeather() {
+  spin('weatherSpinner', true);
+  const el = document.getElementById('weatherBody');
+  try {
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const cards = await Promise.all(WEATHER_LOCATIONS.map(async loc => {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}`
+        + `&current=temperature_2m,weathercode`
+        + `&daily=temperature_2m_max,precipitation_probability_max`
+        + `&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=5`;
+      const r = await fetch(url);
+      const d = await r.json();
+      const forecastHTML = d.daily.time.slice(0,5).map((t,i) => {
+        const rain = d.daily.precipitation_probability_max[i];
+        return `<div class="fc">
+          <div class="fc-label">${dayNames[new Date(t+'T12:00:00').getDay()]}</div>
+          <div class="fc-hi">${Math.round(d.daily.temperature_2m_max[i])}°</div>
+          <div class="${rain > 0 ? 'fc-rain' : 'fc-rain-none'}">${rain > 0 ? rain+'%' : '—'}</div>
+        </div>`;
+      }).join('');
+      return `<div class="weather-loc">
+        <div class="wloc-top">
+          <div>
+            <div class="wloc-name">${loc.name}</div>
+            <div class="wloc-cond">${wmoLabel(d.current.weathercode)}</div>
+          </div>
+          <div class="wloc-temp">${Math.round(d.current.temperature_2m)}°</div>
+        </div>
+        <div class="forecast-row">${forecastHTML}</div>
+      </div>`;
+    }));
+    el.innerHTML = `<div class="weather-locations">${cards.join('')}</div>`;
+  } catch(e) {
+    el.innerHTML = `<div class="error-msg">Weather unavailable</div>`;
+  }
+  spin('weatherSpinner', false);
+  setLastUpdated();
+}
+
+function wmoLabel(code) {
+  const m = {0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',
+    45:'Foggy',48:'Icy fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',
+    61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',
+    80:'Showers',81:'Heavy showers',95:'Thunderstorm'};
+  return m[code] || 'Variable';
+}
+
+// ── NEWS (Google News RSS via CORS proxy) ────────────────────
+function guessTag(title) {
+  const t = title.toLowerCase();
+  if (/court|judge|law|ruling|verdict|justice|legal|trial|indic|charg/.test(t)) return 'law';
+  if (/trump|congress|senate|house|election|vote|democrat|republican|biden|president|policy|bill|legislation/.test(t)) return 'pol';
+  if (/iran|russia|china|ukraine|israel|gaza|nato|foreign|war|military|troops/.test(t)) return 'int';
+  if (/health|hospital|disease|cancer|drug|fda|medicaid|medicare|medical/.test(t)) return 'hlth';
+  return 'nat';
+}
+
+const tagLabel = { pol:'Politics', law:'Law & Justice', nat:'National', int:'International', hlth:'Health' };
+
+function relativeTime(dateStr) {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return mins + 'm ago';
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return hrs + 'h ago';
+  return Math.floor(hrs / 24) + 'd ago';
+}
+
+async function loadNews() {
+  spin('newsSpinner', true);
+  const el = document.getElementById('newsBody');
+  el.innerHTML = `<div class="loading-msg">Loading headlines…</div>`;
+  try {
+    const proxyUrl = CORS_PROXY + encodeURIComponent(NEWS_RSS_URL);
+    const r = await fetch(proxyUrl);
+    const json = await r.json();
+    const parser = new DOMParser();
+    const xml = parser.parseFromString(json.contents, 'text/xml');
+    const items = [...xml.querySelectorAll('item')].slice(0, 12);
+
+    if (!items.length) throw new Error('No items');
+
+    el.innerHTML = `<div class="news-list">${items.map(item => {
+      const title   = item.querySelector('title')?.textContent || '';
+      const link    = item.querySelector('link')?.textContent || '#';
+      const pubDate = item.querySelector('pubDate')?.textContent || '';
+      const source  = item.querySelector('source')?.textContent || '';
+      const tag     = guessTag(title);
+      const age     = pubDate ? relativeTime(pubDate) : '';
+      const cleanTitle = title.replace(/\s+-\s+[^-]+$/, ''); // strip " - Source Name" suffix Google adds
+      return `<div class="news-item" onclick="window.open('${link}','_blank')">
+        <div>
+          <span class="news-tag tag-${tag}">${tagLabel[tag]}</span>
+          <span class="news-hl">${cleanTitle}</span>
+          <span class="news-src">${source}</span>
+        </div>
+        <div class="news-age">${age}</div>
+      </div>`;
+    }).join('')}</div>`;
+  } catch(e) {
+    el.innerHTML = `<div class="error-msg">Could not load news. Check your internet connection.</div>`;
+  }
+  spin('newsSpinner', false);
+  setLastUpdated();
+}
+
+// ── CALENDAR (Google Calendar API — free with OAuth) ─────────
+function loadCalendar() {
+  spin('calSpinner', true);
+  const el = document.getElementById('calBody');
+
+  if (!gcalToken) {
+    spin('calSpinner', false);
+    el.innerHTML = renderCalSignIn();
+    return;
+  }
+  fetchCalendarEvents();
+}
+
+function renderCalSignIn() {
+  return `<div class="gcal-signin">
+    <div style="font-size:0.78rem;color:var(--ink-2);margin-bottom:0.25rem;">Sign in to see your calendar</div>
+    <button class="gcal-btn" onclick="signInGoogle()">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Sign in with Google
+    </button>
+    <div class="cal-setup">
+      First time? You need a free Google Cloud Client ID.<br>
+      1. Go to <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a><br>
+      2. Create a project → enable <strong>Google Calendar API</strong><br>
+      3. Create OAuth credentials → Web app<br>
+      4. Paste your Client ID into <code>GCAL_CLIENT_ID</code> in the file
+    </div>
+  </div>`;
+}
+
+function signInGoogle() {
+  if (!GCAL_CLIENT_ID || GCAL_CLIENT_ID.includes('YOUR_')) {
+    document.getElementById('calBody').innerHTML = renderCalSignIn();
+    return;
+  }
+  const client = google.accounts.oauth2.initTokenClient({
+    client_id: GCAL_CLIENT_ID,
+    scope: GCAL_SCOPES,
+    callback: (resp) => {
+      if (resp.access_token) {
+        gcalToken = resp.access_token;
+        fetchCalendarEvents();
+      }
+    },
+  });
+  client.requestAccessToken();
+}
+
+async function fetchCalendarEvents() {
+  spin('calSpinner', true);
+  const el = document.getElementById('calBody');
+  try {
+    const now = new Date();
+    const todayStart = new Date(now); todayStart.setHours(0,0,0,0);
+    const tomorrowEnd = new Date(now); tomorrowEnd.setDate(now.getDate()+2); tomorrowEnd.setHours(0,0,0,0);
+
+    const url = `https://www.googleapis.com/calendar/v3/calendars/primary/events`
+      + `?timeMin=${todayStart.toISOString()}&timeMax=${tomorrowEnd.toISOString()}`
+      + `&singleEvents=true&orderBy=startTime&maxResults=20`;
+
+    const r = await fetch(url, { headers: { Authorization: `Bearer ${gcalToken}` } });
+    if (r.status === 401) { gcalToken = null; el.innerHTML = renderCalSignIn(); spin('calSpinner', false); return; }
+    const d = await r.json();
+    const items = d.items || [];
+
+    const isToday = (ev) => {
+      const s = new Date(ev.start?.dateTime || ev.start?.date + 'T00:00:00');
+      const t = new Date(); t.setHours(0,0,0,0);
+      return s >= t && s < new Date(t.getTime() + 86400000);
+    };
+    const toTime = (ev) => {
+      if (ev.start?.dateTime) return new Date(ev.start.dateTime).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit', hour12:true });
+      return 'All day';
+    };
+    const renderEvs = (evs) => {
+      if (!evs.length) return `<div class="no-events">Nothing scheduled</div>`;
+      return evs.map(e => `<div class="event-item">
+        <div class="event-time">${toTime(e)}</div>
+        <div class="event-dot"></div>
+        <div>
+          <div class="event-title">${e.summary || 'Untitled'}</div>
+          ${e.location ? `<div class="event-loc">${e.location}</div>` : ''}
+        </div>
+      </div>`).join('');
+    };
+
+    const todayEvs    = items.filter(isToday);
+    const tomorrowEvs = items.filter(e => !isToday(e));
+    const tomorrow    = new Date(now); tomorrow.setDate(now.getDate()+1);
+    const fmt = d => d.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+
+    el.innerHTML = `
+      <div class="cal-day-head">Today · ${fmt(now)}</div>
+      ${renderEvs(todayEvs)}
+      <hr class="cal-divider">
+      <div class="cal-day-head">Tomorrow · ${fmt(tomorrow)}</div>
+      ${renderEvs(tomorrowEvs)}`;
+  } catch(e) {
+    el.innerHTML = `<div class="error-msg">Calendar error. Try refreshing.</div>`;
+  }
+  spin('calSpinner', false);
+  setLastUpdated();
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+loadWeather();
+loadCalendar();
+loadNews();
+
+setInterval(loadNews,   30 * 60 * 1000);
+setInterval(loadWeather, 15 * 60 * 1000);
+</script>
+</body>
+</html>
